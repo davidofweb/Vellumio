@@ -1,0 +1,276 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --background: #eef1f6;
+  --foreground: #14171f;
+  --card: rgba(255, 255, 255, 0.76);
+  --card-foreground: #14171f;
+  --popover: rgba(255, 255, 255, 0.88);
+  --popover-foreground: #14171f;
+  --primary: #14171f;
+  --primary-foreground: #f8fafc;
+  --secondary: rgba(255, 255, 255, 0.62);
+  --secondary-foreground: #14171f;
+  --muted: rgba(20, 23, 31, 0.06);
+  --muted-foreground: #5a6375;
+  --accent: rgba(20, 23, 31, 0.08);
+  --accent-foreground: #14171f;
+  --destructive: #c43b18;
+  --destructive-foreground: #ffffff;
+  --border: rgba(20, 23, 31, 0.1);
+  --input: rgba(20, 23, 31, 0.12);
+  --ring: #14171f;
+
+  --glass-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(246, 248, 252, 0.68) 100%);
+  --glass-bg-strong: linear-gradient(155deg, rgba(255, 255, 255, 0.92) 0%, rgba(244, 247, 252, 0.82) 100%);
+  --glass-subtle: rgba(20, 23, 31, 0.042);
+  --glass-border: rgba(20, 23, 31, 0.1);
+  --glass-specular: rgba(255, 255, 255, 0.92);
+  --glass-shadow: 0 18px 44px -18px rgba(15, 23, 42, 0.14), 0 2px 8px -2px rgba(15, 23, 42, 0.06);
+  --glass-shadow-strong: 0 24px 60px -18px rgba(15, 23, 42, 0.2), 0 4px 16px -4px rgba(15, 23, 42, 0.08);
+  --glass-tab-track: rgba(20, 23, 31, 0.045);
+  --glass-tab-active: linear-gradient(155deg, rgba(255, 255, 255, 0.84) 0%, rgba(255, 255, 255, 0.42) 100%);
+  --glass-tab-active-border: rgba(20, 23, 31, 0.14);
+  --glass-tab-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.96), 0 6px 16px -6px rgba(15, 23, 42, 0.16);
+}
+
+.dark {
+  --background: #000000;
+  --foreground: #eef2f8;
+  --card: rgba(18, 20, 26, 0.72);
+  --card-foreground: #eef2f8;
+  --popover: rgba(14, 16, 22, 0.88);
+  --popover-foreground: #eef2f8;
+  --primary: #eef2f8;
+  --primary-foreground: #050608;
+  --secondary: rgba(26, 29, 38, 0.72);
+  --secondary-foreground: #eef2f8;
+  --muted: rgba(255, 255, 255, 0.06);
+  --muted-foreground: #929bab;
+  --accent: rgba(255, 255, 255, 0.09);
+  --accent-foreground: #eef2f8;
+  --destructive: #ff7854;
+  --destructive-foreground: #000000;
+  --border: rgba(255, 255, 255, 0.11);
+  --input: rgba(255, 255, 255, 0.13);
+  --ring: #eef2f8;
+
+  --glass-bg: linear-gradient(155deg, rgba(26, 29, 37, 0.68) 0%, rgba(10, 12, 16, 0.78) 100%);
+  --glass-bg-strong: linear-gradient(155deg, rgba(30, 34, 44, 0.78) 0%, rgba(11, 13, 18, 0.9) 100%);
+  --glass-subtle: rgba(255, 255, 255, 0.045);
+  --glass-border: rgba(255, 255, 255, 0.11);
+  --glass-specular: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 20px 48px -16px rgba(0, 0, 0, 0.75), 0 1px 0 rgba(255, 255, 255, 0.04);
+  --glass-shadow-strong: 0 28px 68px -16px rgba(0, 0, 0, 0.88), 0 1px 0 rgba(255, 255, 255, 0.06);
+  --glass-tab-track: rgba(255, 255, 255, 0.04);
+  --glass-tab-active: linear-gradient(155deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.07) 100%);
+  --glass-tab-active-border: rgba(255, 255, 255, 0.24);
+  --glass-tab-active-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.34), 0 8px 22px -6px rgba(0, 0, 0, 0.72);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-popover: var(--popover);
+  --color-popover-foreground: var(--popover-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-ring: var(--ring);
+
+  --font-sans: "Instrument Sans", -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  --font-display: "Instrument Serif", Georgia, serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--background);
+    color: var(--foreground);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background-color: var(--background);
+    color: var(--foreground);
+    font-weight: 500;
+    letter-spacing: -0.011em;
+    transition: background-color 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      color 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  code,
+  pre,
+  kbd {
+    font-family: var(--font-mono);
+  }
+}
+
+.font-display {
+  font-family: var(--font-display);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.balance-text {
+  text-wrap: balance;
+}
+
+/* OLED Liquid Glass optical panes */
+.liquid-glass {
+  background: var(--glass-bg);
+  backdrop-filter: blur(24px) saturate(160%);
+  -webkit-backdrop-filter: blur(24px) saturate(160%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular),
+    var(--glass-shadow);
+}
+
+.liquid-glass-strong {
+  background: var(--glass-bg-strong);
+  backdrop-filter: blur(32px) saturate(180%);
+  -webkit-backdrop-filter: blur(32px) saturate(180%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    inset 0 1px 0 var(--glass-specular),
+    var(--glass-shadow-strong);
+}
+
+.liquid-glass-subtle {
+  background: var(--glass-subtle);
+  backdrop-filter: blur(16px) saturate(140%);
+  -webkit-backdrop-filter: blur(16px) saturate(140%);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-specular) 55%, transparent);
+}
+
+.liquid-glass-tab-track {
+  background: var(--glass-tab-track);
+  backdrop-filter: blur(22px) saturate(165%);
+  -webkit-backdrop-filter: blur(22px) saturate(165%);
+  border: 1px solid var(--glass-border);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, var(--glass-specular) 48%, transparent);
+}
+
+.liquid-glass-tab {
+  background: transparent;
+  backdrop-filter: blur(12px) saturate(140%);
+  -webkit-backdrop-filter: blur(12px) saturate(140%);
+  border: 1px solid transparent;
+  color: var(--muted-foreground);
+  transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.liquid-glass-tab:hover {
+  background: color-mix(in srgb, var(--foreground) 6%, transparent);
+  color: var(--foreground);
+}
+
+.liquid-glass-tab-active {
+  background: var(--glass-tab-active);
+  backdrop-filter: blur(24px) saturate(190%);
+  -webkit-backdrop-filter: blur(24px) saturate(190%);
+  border: 1px solid var(--glass-tab-active-border);
+  box-shadow: var(--glass-tab-active-shadow);
+  color: var(--foreground);
+  font-weight: 600;
+}
+
+/* Subtle OLED atmospheric refraction behind empty states & workspace */
+.oled-ambient-stage {
+  background-image:
+    radial-gradient(64% 48% at 50% 0%, color-mix(in srgb, var(--foreground) 5.5%, transparent) 0%, transparent 72%),
+    radial-gradient(42% 38% at 88% 18%, rgba(168, 192, 224, 0.055) 0%, transparent 74%),
+    radial-gradient(38% 34% at 14% 82%, rgba(196, 210, 232, 0.04) 0%, transparent 72%);
+}
+
+/* Legacy grid utility softly refined for preview device frames */
+.optimus-grid {
+  background-size: 64px 64px;
+  background-image:
+    linear-gradient(to right, color-mix(in srgb, var(--foreground) 4.5%, transparent) 1px, transparent 1px),
+    linear-gradient(to bottom, color-mix(in srgb, var(--foreground) 4.5%, transparent) 1px, transparent 1px);
+}
+
+.optimus-diagonal {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    transparent,
+    transparent 32px,
+    color-mix(in srgb, var(--foreground) 4%, transparent) 32px,
+    color-mix(in srgb, var(--foreground) 4%, transparent) 33px
+  );
+}
+
+@keyframes optimusReveal {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.animate-optimus-in {
+  animation: optimusReveal 0.45s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Safe area padding utility for mobile notched screens */
+.pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+/* Minimalist scrollbars adapting to Light and OLED Dark theme */
+::-webkit-scrollbar {
+  width: 5px;
+  height: 5px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--foreground) 18%, transparent);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: color-mix(in srgb, var(--foreground) 32%, transparent);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  ::before,
+  ::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

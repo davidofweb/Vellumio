@@ -1,0 +1,214 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global safety net: deny all reads and writes unless explicitly matched below
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ===============================================================
+    // Helper Functions
+    // ===============================================================
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedAccount() {
+      return isSignedIn() && (
+        request.auth.token.email_verified == true ||
+        request.auth.token.firebase.sign_in_provider == 'phone'
+      );
+    }
+
+    function isOwner(userId) {
+      return isVerifiedAccount() && request.auth.uid == userId;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function validString(val, minLen, maxLen) {
+      return val is string && val.size() >= minLen && val.size() <= maxLen;
+    }
+
+    function isValidAuthProvider(val) {
+      return val in ['google', 'email-link', 'password', 'phone', 'unknown'];
+    }
+
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid',
+        'displayName',
+        'email',
+        'phoneNumber',
+        'photoURL',
+        'authProvider',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'uid',
+        'displayName',
+        'email',
+        'phoneNumber',
+        'photoURL',
+        'authProvider',
+        'createdAt',
+        'updatedAt'
+      ]) &&
+      data.uid == userId &&
+      data.uid == request.auth.uid &&
+      validString(data.uid, 1, 128) &&
+      validString(data.displayName, 0, 120) &&
+      validString(data.email, 0, 320) &&
+      validString(data.phoneNumber, 0, 40) &&
+      validString(data.photoURL, 0, 1024) &&
+      isValidAuthProvider(data.authProvider) &&
+      data.createdAt is timestamp &&
+      data.updatedAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidConversation(data, userId, conversationId) {
+      return data.keys().hasAll([
+        'id',
+        'ownerId',
+        'title',
+        'roleId',
+        'model',
+        'messages',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'title',
+        'roleId',
+        'model',
+        'messages',
+        'updatedAt'
+      ]) &&
+      data.id == conversationId &&
+      isValidId(data.id) &&
+      data.ownerId == userId &&
+      data.ownerId == request.auth.uid &&
+      validString(data.ownerId, 1, 128) &&
+      validString(data.title, 0, 240) &&
+      validString(data.roleId, 1, 128) &&
+      validString(data.model, 0, 160) &&
+      data.messages is list &&
+      data.messages.size() <= 150 &&
+      (data.messages.size() == 0 || data.messages[0] is map) &&
+      data.updatedAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    function isValidRole(data, userId, roleId) {
+      return data.keys().hasAll([
+        'id',
+        'ownerId',
+        'name',
+        'tagline',
+        'instructions',
+        'temperature',
+        'updatedAt'
+      ]) &&
+      data.keys().hasOnly([
+        'id',
+        'ownerId',
+        'name',
+        'tagline',
+        'instructions',
+        'temperature',
+        'updatedAt'
+      ]) &&
+      data.id == roleId &&
+      isValidId(data.id) &&
+      data.ownerId == userId &&
+      data.ownerId == request.auth.uid &&
+      validString(data.ownerId, 1, 128) &&
+      validString(data.name, 1, 80) &&
+      validString(data.tagline, 0, 160) &&
+      validString(data.instructions, 0, 8000) &&
+      (data.temperature is int || data.temperature is float) &&
+      data.temperature >= 0 &&
+      data.temperature <= 2 &&
+      data.updatedAt is timestamp &&
+      data.updatedAt == request.time;
+    }
+
+    // ===============================================================
+    // Collection Rules
+    // ===============================================================
+
+    match /users/{userId} {
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().createdAt == request.time;
+      allow update: if isOwner(userId) &&
+        isValidUserProfile(incoming(), userId) &&
+        incoming().uid == existing().uid &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly([
+          'displayName',
+          'email',
+          'phoneNumber',
+          'photoURL',
+          'authProvider',
+          'updatedAt'
+        ]);
+      allow delete: if isOwner(userId);
+
+      match /conversations/{conversationId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidConversation(incoming(), userId, conversationId);
+        allow update: if isOwner(userId) &&
+          isValidConversation(incoming(), userId, conversationId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'title',
+            'roleId',
+            'model',
+            'messages',
+            'updatedAt'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+
+      match /roles/{roleId} {
+        allow get: if isOwner(userId);
+        allow list: if isOwner(userId);
+        allow create: if isOwner(userId) &&
+          isValidRole(incoming(), userId, roleId);
+        allow update: if isOwner(userId) &&
+          isValidRole(incoming(), userId, roleId) &&
+          incoming().ownerId == existing().ownerId &&
+          incoming().id == existing().id &&
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'name',
+            'tagline',
+            'instructions',
+            'temperature',
+            'updatedAt'
+          ]);
+        allow delete: if isOwner(userId);
+      }
+    }
+  }
+}

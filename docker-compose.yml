@@ -1,0 +1,20 @@
+services:
+  vellum-worker:
+    build: .
+    container_name: vellum-worker
+    restart: unless-stopped
+    ports:
+      - "${PORT:-3000}:3000"
+    environment:
+      - PORT=3000
+      - NODE_ENV=production
+      - VELLUM_WORKER_MODE=standalone
+      - VELLUM_DATA_DIR=/data/vellum
+      - VELLUM_TASK_SEAL_SECRET=${VELLUM_TASK_SEAL_SECRET:-}
+      - VELLUM_WORKER_TOKEN=${VELLUM_WORKER_TOKEN:-}
+      - CRON_SECRET=${CRON_SECRET:-}
+    volumes:
+      - vellum_data:/data/vellum
+
+volumes:
+  vellum_data:

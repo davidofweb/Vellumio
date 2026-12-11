@@ -1,0 +1,191 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private authenticated account record for a Vellum user signed in via Google, Email Link, Email/Password, or Phone OTP.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID matching the document ID."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display label shown in the Vellum workspace account badge."
+        },
+        "email": {
+          "type": "string",
+          "maxLength": 320,
+          "description": "Account email address if authenticated with Google or Email (empty string for phone-only accounts)."
+        },
+        "phoneNumber": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "E.164 phone number if authenticated via Phone OTP (empty string otherwise)."
+        },
+        "photoURL": {
+          "type": "string",
+          "maxLength": 1024,
+          "description": "Profile avatar URL from identity provider or empty string."
+        },
+        "authProvider": {
+          "type": "string",
+          "enum": ["google", "email-link", "password", "phone", "unknown"],
+          "description": "Primary sign-in method."
+        },
+        "createdAt": {
+          "type": "object",
+          "description": "Firestore server timestamp when profile was first created (immutable)."
+        },
+        "updatedAt": {
+          "type": "object",
+          "description": "Firestore server timestamp of last profile sync."
+        }
+      },
+      "required": [
+        "uid",
+        "displayName",
+        "email",
+        "phoneNumber",
+        "photoURL",
+        "authProvider",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "SyncedConversation": {
+      "title": "SyncedConversation",
+      "description": "Private cloud-synced Vellum chat or Build Studio conversation owned by a specific authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Conversation ID matching the Firestore document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the conversation owner (immutable)."
+        },
+        "title": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Short smart subject title for the conversation."
+        },
+        "roleId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Active role persona identifier."
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Model identifier used in this thread."
+        },
+        "messages": {
+          "type": "array",
+          "maxItems": 150,
+          "description": "Ordered native list of conversation message maps (bounded to stay within 1MB document limits)."
+        },
+        "updatedAt": {
+          "type": "object",
+          "description": "Firestore server timestamp of last completed message update."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "title",
+        "roleId",
+        "model",
+        "messages",
+        "updatedAt"
+      ]
+    },
+    "SyncedRole": {
+      "title": "SyncedRole",
+      "description": "Private custom agent role persona synced for the authenticated user.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_-]+$",
+          "description": "Custom role ID matching the Firestore document ID."
+        },
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "description": "Firebase Auth UID of the role creator (immutable)."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Custom role name."
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Short description of the role."
+        },
+        "instructions": {
+          "type": "string",
+          "maxLength": 8000,
+          "description": "System prompt instructions for this role."
+        },
+        "temperature": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 2,
+          "description": "Sampling temperature in [0, 2]."
+        },
+        "updatedAt": {
+          "type": "object",
+          "description": "Firestore server timestamp of last edit."
+        }
+      },
+      "required": [
+        "id",
+        "ownerId",
+        "name",
+        "tagline",
+        "instructions",
+        "temperature",
+        "updatedAt"
+      ]
+    }
+  },
+  "auth": {
+    "providers": [
+      "google.com",
+      "password",
+      "emailLink",
+      "phone"
+    ]
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserProfile"
+      },
+      "description": "Private user account profile keyed strictly by Firebase Auth UID. Contains PII (email, phoneNumber) readable and writable only by the verified account owner."
+    },
+    "/users/{userId}/conversations/{conversationId}": {
+      "schema": {
+        "$ref": "#/entities/SyncedConversation"
+      },
+      "description": "Private user-owned conversations synced across devices."
+    },
+    "/users/{userId}/roles/{roleId}": {
+      "schema": {
+        "$ref": "#/entities/SyncedRole"
+      },
+      "description": "Private user-owned custom agent roles synced across devices."
+    }
+  }
+}
